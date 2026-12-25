@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en" data-domain="life">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Nexus — Wind-Chain &amp; Severe Weather Tracker</title>
+<style>
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --bg-base: #130c0e;
+    --bg-elevated: #1c1215;
+    --bg-card: #24161a;
+    --bg-card-hover: #2e1c21;
+    --border-subtle: rgba(214, 180, 180, 0.18);
+    --border-strong: rgba(220, 38, 38, 0.55);
+
+    --text-primary: #faf8f5;
+    --text-secondary: #e2cfd0;
+    --text-muted: #b09295;
+
+    --accent-primary: #dc2626;
+    --accent-primary-hover: #b91c1c;
+    --accent-deep: #7f1d1d;
+    --accent-secondary: #d4a24c;
+    --accent-tertiary: #f59e0b;
+    --accent-glow: rgba(220, 38, 38, 0.35);
+
+    --ocean-deep: #1a0f12;
+    --ocean-mid: #281419;
+    --land-fill: #2c2023;
+    --land-stroke: #8c5c5e;
+
+    --badge-bg: rgba(220, 38, 38, 0.18);
+    --badge-text: #fca5a5;
+    --pill-active-bg: #dc2626;
+    --pill-active-text: #faf8f5;
+
+    --danger-color: #f87171;
+    --warn-color: #fbbf24;
+    --ok-color: #4ade80;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  html[data-domain="space"] {
+    --bg-base: #060d1c;
+    --bg-elevated: #0b1629;
+    --bg-card: #0f1f3d;
+    --bg-card-hover: #152a52;
+    --border-subtle: rgba(184, 199, 224, 0.18);
+    --border-strong: rgba(56, 189, 248, 0.55);
+
+    --text-primary: #eff6ff;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8ea4c8;
+
+    --accent-primary: #0054e3;
+    --accent-primary-hover: #1d4ed8;
+    --accent-deep: #00359b;
+    --accent-secondary: #38bdf8;
+    --accent-tertiary: #94a3b8;
+    --accent-glow: rgba(56, 189, 248, 0.32);
+
+    --ocean-deep: #051126;
+    --ocean-mid: #0a2044;
+    --land-fill: #13284a;
+    --land-stroke: #4778b3;
+
+    --badge-bg: rgba(56, 189, 248, 0.15);
+    --badge-text: #7dd3fc;
+    --pill-active-bg: #0054e3;
+    --pill-active-text: #eff6ff;
+
+    --danger-color: #fb7185;
+    --warn-color: #38bdf8;
+    --ok-color: #34d399;
+  }
+
+  html.eink-mode {
+    filter: grayscale(100%) contrast(1.45);
+    --bg-base: #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-card: #f5f5f5;
+    --bg-card-hover: #e5e5e5;
+    --border-subtle: #000000;
+    --border-strong: #000000;
+    --text-primary: #000000;
+    --text-secondary: #111111;
+    --text-muted: #333333;
+    --accent-primary: #000000;
+    --accent-secondary: #222222;
+    --ocean-deep: #eaeaea;
+    --ocean-mid: #dcdcdc;
+    --land-fill: #ffffff;
+    --land-stroke: #000000;
+    --pill-active-bg: #000000;
+    --pill-active-text: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header Bar */
+  .topbar {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-deep));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  .brand-text h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .anchor-tag {
+    color: var(--accent-secondary);
+    font-weight: 600;
+  }
+
+  .topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .domain-switch {
+    display: inline-flex;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .domain-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .domain-btn.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    box-shadow: 0 2px 10px var(--accent-glow);
+  }
+
+  .util-btn {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+  }
+
+  .util-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .util-btn.active {
+    border-color: var(--accent-secondary);
+    color: var(--accent-secondary);
+  }
+
+  /* Status Strip */
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 0.75rem;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--warn-color);
+    flex-shrink: 0;
+  }
+
+  .status-dot.live { background: var(--ok-color); box-shadow: 0 0 8px var(--ok-color); }
+  .status-dot.fallback { background: var(--warn-color); }
+  .status-dot.loading { background: var(--accent-secondary); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .source-badge {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .station-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .station-btn {
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .station-btn.active {
+    background: var(--badge-bg);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+  }
+
+  /* Main Stage Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .canvas-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .canvas-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-chip {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    border: 1px solid var(--border-subtle);
+    font-weight: 700;
+  }
+
+  .layer-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .layer-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .layer-btn.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    background: var(--ocean-deep);
+    cursor: crosshair;
+  }
+
+  @media (max-width: 640px) {
+    .canvas-wrap { height: 300px; }
+  }
+
+  #windCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .canvas-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    pointer-events: none;
+    background: rgba(10, 10, 16, 0.72);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(6px);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .canvas-hud-legend {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    pointer-events: none;
+    background: rgba(10, 10, 16, 0.72);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(6px);
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend-swatch {
+    width: 10px;
+    height: 4px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Timeline Scrubber Bar */
+  .controls-bar {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-card);
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .playback-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: var(--font-sans);
+  }
+
+  .ctrl-btn:hover { border-color: var(--accent-secondary); }
+
+  .ctrl-btn.primary {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #fff;
+  }
+
+  .ctrl-btn.primary:hover { background: var(--accent-primary-hover); }
+
+  .ctrl-btn.reverse-active {
+    background: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+    color: #0b1020;
+  }
+
+  .speed-group {
+    display: inline-flex;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .speed-btn {
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+  }
+
+  .speed-btn.active {
+    background: var(--accent-primary);
+    color: #fff;
+  }
+
+  .scrubber-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .scrubber-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  input[type="range"].day-slider {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-base);
+    outline: none;
+    accent-color: var(--accent-primary);
+    cursor: pointer;
+  }
+
+  /* Sidebar Readout Panel */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .day-hero {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .day-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .day-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-secondary);
+    font-weight: 700;
+  }
+
+  .storm-cat {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+  }
+
+  .day-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .day-coords {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .day-note {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+  }
+
+  .kpi-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .kpi-sub {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent-secondary);
+    margin-top: 1px;
+  }
+
+  /* Sparklines Section */
+  .spark-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 1024px) {
+    .spark-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 520px) {
+    .spark-grid { grid-template-columns: 1fr; }
+  }
+
+  .spark-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    box-shadow: var(--shadow);
+  }
+
+  .spark-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .spark-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .spark-current {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-secondary);
+  }
+
+  .spark-svg {
+    width: 100%;
+    height: 62px;
+    display: block;
+    overflow: visible;
+  }
+
+  .spark-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* 14-Day Table */
+  .table-panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .table-head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .table-head-bar h2 {
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    min-width: 720px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 8px 11px;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  tbody tr:hover { background: var(--bg-card-hover); }
+
+  tbody tr.selected {
+    background: var(--badge-bg);
+    outline: 1px solid var(--border-strong);
+    outline-offset: -1px;
+  }
+
+  tbody td {
+    padding: 7px 11px;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  tbody td.phase-cell {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 4px 0;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-card);
+    border: 1px solid var(--accent-secondary);
+    color: var(--text-primary);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    box-shadow: var(--shadow);
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:#faf8f5;">
+          <path d="M3 11c0-3.5 4.2-6 9.5-6 4.8 0 8.5 2.2 8.5 5.2 0 3.1-3.7 5.3-8.5 5.3-5.3 0-9.5-1.9-9.5-4.5z"/>
+          <path d="M12.5 5v10.5"/>
+          <path d="M7.5 15.5l1.5 3.5h6l1.5-3.5"/>
+          <path d="M3 11l-2-2v4l2-2z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>The Nexus &mdash; Wind-Chain &amp; Severe Weather Tracker</h1>
+        <div class="brand-sub">
+          <span id="domainLabel">nexuslogistics.life</span>
+          <span>&bull;</span>
+          <span class="anchor-tag" id="anchorLabel">Today + Yesterday Anchor</span>
+          <span>&bull;</span>
+          <span>14-Day Tropic Corridor</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="domain-switch" role="group" aria-label="Domain Skin Switch">
+        <button class="domain-btn active" id="btnLife" type="button">.life &middot; Alabama Red</button>
+        <button class="domain-btn" id="btnSpace" type="button">.space &middot; Luna Blue</button>
+      </div>
+      <button class="util-btn" id="btnUnits" type="button">Units: KT / &deg;F / FT</button>
+      <button class="util-btn" id="btnEink" type="button">21:1 E-Ink</button>
+    </div>
+  </header>
+
+  <!-- Data Source Status Strip -->
+  <section class="status-strip" aria-live="polite">
+    <div class="status-left">
+      <span class="status-dot fallback" id="statusDot"></span>
+      <span class="source-badge" id="statusText">Sample Tropical Climatology Snapshot (Instant Load)</span>
+      <button class="util-btn" id="btnRefreshLive" type="button">Fetch Live Open-Meteo</button>
+    </div>
+    <div class="station-pills" role="group" aria-label="Tropical Corridor Reference">
+      <button class="station-btn active" data-station="gulf" type="button">Gulf (25.5&deg;N, 89.5&deg;W)</button>
+      <button class="station-btn" data-station="carib" type="button">Caribbean (17.5&deg;N, 79.0&deg;W)</button>
+      <button class="station-btn" data-station="atlantic" type="button">Atlantic (18.0&deg;N, 58.5&deg;W)</button>
+    </div>
+  </section>
+
+  <!-- Main Visualizer + Selected Day Readout -->
+  <main class="main-grid">
+    <section class="panel">
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <span>Oceanographic Wind-Chain Vector Field</span>
+          <span class="mode-chip" id="modeChip">Reverse Hindcast</span>
+        </div>
+        <div class="layer-toggles" role="group" aria-label="Layer Toggles">
+          <button class="layer-btn active" data-layer="vectors" type="button">Vectors</button>
+          <button class="layer-btn active" data-layer="sst" type="button">SST Thermal</button>
+          <button class="layer-btn active" data-layer="isobars" type="button">Isobars</button>
+          <button class="layer-btn active" data-layer="rain" type="button">Rainbands</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="windCanvas"></canvas>
+        <div class="canvas-hud-top" id="canvasHud">DAY 14 &bull; 946 hPa &bull; 118 kt &bull; SST 85.6&deg;F</div>
+        <div class="canvas-hud-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-secondary);"></span>Wind Chain</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>Warm SST</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Rainband</span>
+          <span class="legend-item">Click any waypoint</span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="controls-row">
+          <div class="playback-btns">
+            <button class="ctrl-btn primary" id="btnPlayPause" type="button">Play</button>
+            <button class="ctrl-btn reverse-active" id="btnDirection" type="button">&#8634; Reverse Hindcast</button>
+            <button class="ctrl-btn" id="btnJumpPeak" type="button">Peak</button>
+            <button class="ctrl-btn" id="btnJumpGenesis" type="button">Genesis</button>
+            <button class="ctrl-btn" id="btnJumpLatest" type="button">Day 14</button>
+          </div>
+          <div class="speed-group" role="group" aria-label="Playback Speed">
+            <button class="speed-btn active" data-speed="1" type="button">1&times;</button>
+            <button class="speed-btn" data-speed="2" type="button">2&times;</button>
+            <button class="speed-btn" data-speed="4" type="button">4&times;</button>
+          </div>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div class="scrubber-labels">
+            <span id="scrubberLeft">Genesis &middot; Day 1</span>
+            <span id="scrubberCenter">Selected: Day 14</span>
+            <span id="scrubberRight">Day 14 &middot; Latest</span>
+          </div>
+          <input type="range" min="0" max="13" step="1" value="13" class="day-slider" id="daySlider" aria-label="14-day timeline scrubber">
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side-panel">
+      <div class="day-hero">
+        <div class="day-hero-top">
+          <span class="day-code" id="heroDayCode">DAY 14 / 14</span>
+          <span class="storm-cat" id="heroCat">Major Core</span>
+        </div>
+        <div class="day-title" id="heroDate">Day 14 &mdash; Peak Corridor</div>
+        <div class="day-coords" id="heroCoords">26.8&deg;N, 89.2&deg;W &bull; Bearing 335&deg;</div>
+        <div class="day-note" id="heroNote">Tracing backward toward tropical genesis reveals rapid intensification over warm Gulf eddy waters.</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Barometric Pressure</div>
+          <div class="kpi-val" id="kpiPressure">954 hPa</div>
+          <div class="kpi-sub" id="kpiPressureDelta">-8 hPa / 24h</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sustained / Gusts</div>
+          <div class="kpi-val" id="kpiWind">105 kt</div>
+          <div class="kpi-sub" id="kpiGust">Gusts 128 kt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sea-Surface Temp</div>
+          <div class="kpi-val" id="kpiSst">85.3&deg;F</div>
+          <div class="kpi-sub" id="kpiSstSub">High heat potential</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Wave Height / Rain</div>
+          <div class="kpi-val" id="kpiWave">24.3 ft</div>
+          <div class="kpi-sub" id="kpiRain">Rain 3.2 in/day</div>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+        <div class="kpi-label">Wind-Chain Trace Summary</div>
+        <div id="traceSummary" style="font-size:0.76rem; color:var(--text-secondary); line-height:1.45;">
+          Reverse Hindcast traces backward from Day 14 to Day 1 so forecasters and dispatchers isolate the thermal pool and pressure trough that sparked the system.
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted); border-top:1px solid var(--border-subtle); padding-top:6px;">
+          <span id="metaCorridor">Corridor: Gulf / Caribbean</span>
+          <span id="metaHeading">Trace: 14 &rarr; 1</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- SVG Sparklines -->
+  <section class="spark-grid" aria-label="14-Day Telemetry Sparklines">
+    <div class="spark-card">
+      <div class="spark-head">
+        <span class="spark-title">Pressure (hPa)</span>
+        <span class="spark-current" id="sparkValPressure">954</span>
+      </div>
+      <svg class="spark-svg" id="sparkPressure" viewBox="0 0 240 62" preserveAspectRatio="none"></svg>
+      <div class="spark-foot"><span id="sparkMinPressure">Min: --</span><span id="sparkMaxPressure">Max: --</span></div>
+    </div>
+
+    <div class="spark-card">
+      <div class="spark-head">
+        <span class="spark-title" id="sparkTitleWind">Wind Speed (kt)</span>
+        <span class="spark-current" id="sparkValWind">105</span>
+      </div>
+      <svg class="spark-svg" id="sparkWind" viewBox="0 0 240 62" preserveAspectRatio="none"></svg>
+      <div class="spark-foot"><span id="sparkMinWind">Min: --</span><span id="sparkMaxWind">Max: --</span></div>
+    </div>
+
+    <div class="spark-card">
+      <div class="spark-head">
+        <span class="spark-title" id="sparkTitleWave">Wave Height (ft)</span>
+        <span class="spark-current" id="sparkValWave">24.3</span>
+      </div>
+      <svg class="spark-svg" id="sparkWave" viewBox="0 0 240 62" preserveAspectRatio="none"></svg>
+      <div class="spark-foot"><span id="sparkMinWave">Min: --</span><span id="sparkMaxWave">Max: --</span></div>
+    </div>
+
+    <div class="spark-card">
+      <div class="spark-head">
+        <span class="spark-title" id="sparkTitleSst">Sea-Surface Temp (&deg;F)</span>
+        <span class="spark-current" id="sparkValSst">85.3</span>
+      </div>
+      <svg class="spark-svg" id="sparkSst" viewBox="0 0 240 62" preserveAspectRatio="none"></svg>
+      <div class="spark-foot"><span id="sparkMinSst">Min: --</span><span id="sparkMaxSst">Max: --</span></div>
+    </div>
+  </section>
+
+  <!-- 14-Day Data Table -->
+  <section class="table-panel">
+    <div class="table-head-bar">
+      <h2 id="tableHeading">14-Day Wind-Chain Track Ledger (Reverse Order: Day 14 &rarr; Day 1)</h2>
+      <span style="font-size:0.72rem; color:var(--text-muted);">Space: Play/Pause &middot; Left/Right Arrows: Step Day &middot; R: Reverse/Forward</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Date</th>
+            <th>Phase</th>
+            <th>Coords</th>
+            <th>Pressure</th>
+            <th>Sustained</th>
+            <th>Gusts</th>
+            <th>SST</th>
+            <th>Waves</th>
+            <th>Rainband</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer-bar">
+    <span>&copy; 2026 The Nexus &mdash; Independent Oceanographic &amp; Severe Weather Console</span>
+    <span id="footerDomainTag">Domain Mode: nexuslogistics.life (Alabama Jammin&rsquo; Red)</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STATIONS = {
+    gulf:     { name: "Central Gulf",      lat: 25.5, lon: -89.5, label: "Gulf (25.5\u00b0N, 89.5\u00b0W)" },
+    carib:    { name: "Western Caribbean", lat: 17.5, lon: -79.0, label: "Caribbean (17.5\u00b0N, 79.0\u00b0W)" },
+    atlantic: { name: "Tropical Atlantic", lat: 18.0, lon: -58.5, label: "Atlantic (18.0\u00b0N, 58.5\u00b0W)" }
+  };
+
+  function buildSnapshot() {
+    const base = new Date();
+    const raw = [
+      { d:1,  lat:12.6, lon:-53.2, p:1011, w:24, g:31, dir:275, sst:27.4, wave:1.5, rain:14, phase:"Tropical Wave",     note:"Broad low-level wave emerging westward in deep trade-wind flow." },
+      { d:2,  lat:13.3, lon:-56.8, p:1009, w:29, g:37, dir:278, sst:27.7, wave:1.9, rain:22, phase:"Disturbance",       note:"Convective bursts organize along eastern Caribbean moisture ribbon." },
+      { d:3,  lat:14.2, lon:-60.4, p:1006, w:34, g:44, dir:282, sst:28.1, wave:2.4, rain:31, phase:"Depression",        note:"Closed surface circulation locks in east of the Windward Islands." },
+      { d:4,  lat:15.1, lon:-64.0, p:1001, w:43, g:55, dir:284, sst:28.4, wave:3.1, rain:42, phase:"Tropical Storm",    note:"Crosses into warmer basin; spiral rainbands wrap north quadrant." },
+      { d:5,  lat:16.0, lon:-67.5, p:996,  w:52, g:65, dir:285, sst:28.8, wave:3.8, rain:51, phase:"Strengthening",     note:"Upper-level outflow expands with low vertical wind shear." },
+      { d:6,  lat:16.9, lon:-71.1, p:990,  w:61, g:76, dir:288, sst:29.1, wave:4.5, rain:60, phase:"Gale Core",         note:"Inner core tightens south of Hispaniola over high-heat water." },
+      { d:7,  lat:17.8, lon:-74.6, p:982,  w:72, g:89, dir:292, sst:29.4, wave:5.3, rain:68, phase:"Category 1",        note:"Eye wall starts to clear; swell trains fan northwest ahead of track." },
+      { d:8,  lat:18.8, lon:-78.2, p:974,  w:84, g:104,dir:297, sst:29.7, wave:6.2, rain:76, phase:"Category 2",        note:"Deep convection pulses symmetrically across western Caribbean." },
+      { d:9,  lat:20.2, lon:-81.9, p:963,  w:96, g:118,dir:306, sst:29.9, wave:7.1, rain:85, phase:"Rapid Intens.",     note:"Pressure drops 11 hPa in 24h while tracking toward Yucatan Channel." },
+      { d:10, lat:22.1, lon:-85.1, p:952,  w:110,g:134,dir:318, sst:29.6, wave:8.0, rain:92, phase:"Major Core",        note:"Peak wind-chain alignment entering the southern Gulf loop current." },
+      { d:11, lat:24.0, lon:-87.4, p:946,  w:118,g:144,dir:328, sst:29.3, wave:8.6, rain:88, phase:"Peak Intensity",    note:"Maximum sustained barometric deepening; extreme outer rainbands." },
+      { d:12, lat:25.8, lon:-88.9, p:955,  w:104,g:127,dir:336, sst:28.5, wave:7.6, rain:72, phase:"Eyewall Cycle",     note:"Slight cooling and shear trigger concentric eyewall replacement." },
+      { d:13, lat:27.4, lon:-89.7, p:966,  w:88, g:108,dir:348, sst:27.4, wave:6.3, rain:59, phase:"Northbound Turn",   note:"Steered poleward along western edge of subtropical ridge." },
+      { d:14, lat:29.1, lon:-89.4, p:978,  w:72, g:90, dir:12,  sst:26.1, wave:4.9, rain:46, phase:"Coastal Approach",  note:"Gradual weakening over cooler shelf waters; storm surge lingers." }
+    ];
+
+    return raw.map((item, idx) => {
+      const dt = new Date(base.getTime() + (idx - 13) * 86400000);
+      const iso = dt.toISOString().slice(0, 10);
+      return {
+        day: item.d,
+        date: iso,
+        lat: item.lat,
+        lon: item.lon,
+        pressure: item.p,
+        windKt: item.w,
+        gustKt: item.g,
+        windDir: item.dir,
+        sstC: item.sst,
+        waveM: item.wave,
+        rainMm: item.rain,
+        phase: item.phase,
+        note: item.note
+      };
+    });
+  }
+
+  // Simplified coastlines (lon, lat) for Gulf of Mexico, Caribbean & Western Atlantic
+  const LAND_POLYS = [
+    // North America / Gulf Coast / Florida / East Coast
+    [[-99,31],[-97,26],[-97.5,22],[-96,19.2],[-94,18.2],[-91,18.6],[-90.5,21.2],[-87,21.5],[-87.8,18.5],[-88.5,16],[-83.5,14.5],[-83,10],[-79,9],[-77,8.5],[-76,10],[-71,12],[-62,10.5],[-60,8.5],[-50,15],[-50,36],[-70,42],[-75,35.5],[-81,31.5],[-80.1,25.5],[-81.8,24.8],[-82.7,27.8],[-84.5,30],[-87.5,30.2],[-89.3,29.1],[-91.5,29.6],[-94.8,29.4],[-97.2,27.8],[-99,31]],
+    // Re-shape cleanly without closing straight across ocean: separate North America vs South America
+  ];
+
+  const COASTLINES = [
+    // North America (Gulf + US East Coast)
+    [[-100,32],[-98,27],[-97.1,26],[-97.8,22.2],[-96.1,19.1],[-94.3,18.1],[-91.3,18.6],[-90.4,21.1],[-87.1,21.4],[-87.6,18.3],[-88.5,15.9],[-86.5,15.8],[-84.2,15.2],[-83.3,13.5],[-83.6,10.5],[-81.2,8.8],[-79,9.2],[-78,8.5],[-100,8.5],[-100,32]],
+    // US Gulf & Atlantic Coastline
+    [[-100,36],[-70,36],[-75.5,35.3],[-78.8,33.7],[-80.8,32.1],[-81.4,30.4],[-80.1,25.8],[-81.7,25.1],[-82.7,27.9],[-84.3,30.0],[-86.9,30.3],[-88.9,30.3],[-89.2,29.1],[-91.6,29.5],[-94.2,29.6],[-96.8,28.1],[-97.3,26.0],[-100,26.0],[-100,36]],
+    // South America North Coast
+    [[-78,8.5],[-75.6,10.4],[-72.5,11.8],[-69.0,11.8],[-65.0,10.5],[-61.6,10.6],[-59.5,8.6],[-55.0,6.2],[-49.5,4.0],[-49.5,8.5],[-78,8.5]],
+    // Cuba
+    [[-84.9,21.9],[-82.5,23.1],[-79.5,22.6],[-76.0,21.3],[-74.2,20.2],[-75.8,19.9],[-78.2,20.6],[-81.8,22.2],[-84.9,21.9]],
+    // Jamaica
+    [[-78.3,18.3],[-76.2,17.9],[-77.0,17.7],[-78.3,18.3]],
+    // Hispaniola
+    [[-74.4,18.5],[-72.2,19.9],[-69.0,19.2],[-68.3,18.5],[-71.5,17.9],[-74.4,18.5]],
+    // Puerto Rico
+    [[-67.2,18.4],[-65.6,18.4],[-65.8,17.9],[-67.1,17.9],[-67.2,18.4]]
+  ];
+
+  // Viewport bounds in lon/lat
+  const MAP_BOUNDS = { minLon: -98.5, maxLon: -49.5, minLat: 7.5, maxLat: 33.5 };
+
+  // App State
+  const state = {
+    domain: "life",
+    units: "imperial", // "imperial" (kt, F, ft, in) or "metric" (km/h, C, m, mm)
+    eink: false,
+    reverse: true,     // Defaults to Reverse Hindcast
+    playing: false,
+    speed: 1,
+    selectedIdx: 13,   // 0..13 (Day 14 = index 13)
+    station: "gulf",
+    sourceMode: "fallback",
+    data: buildSnapshot(),
+    layers: { vectors: true, sst: true, isobars: true, rain: true },
+    particles: [],
+    lastFrame: 0,
+    playAccum: 0,
+    dashOffset: 0
+  };
+
+  // Detect domain override from URL query or hash for clean embedding
+  (function detectInitialDomain() {
+    try {
+      const qs = window.location.search.toLowerCase();
+      const hs = window.location.hash.toLowerCase();
+      if (qs.includes("domain=space") || hs.includes("space")) state.domain = "space";
+      else if (qs.includes("domain=life") || hs.includes("life")) state.domain = "life";
+      else {
+        const saved = localStorage.getItem("nexus_weather_domain");
+        if (saved === "space" || saved === "life") state.domain = saved;
+      }
+    } catch (_) {}
+  })();
+
+  // DOM helpers
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // Unit conversions
+  function fmtWind(kt) {
+    if (state.units === "metric") return `${Math.round(kt * 1.852)} km/h`;
+    return `${Math.round(kt)} kt`;
+  }
+  function fmtWindNum(kt) {
+    return state.units === "metric" ? Math.round(kt * 1.852) : Math.round(kt);
+  }
+  function windUnit() {
+    return state.units === "metric" ? "km/h" : "kt";
+  }
+  function fmtSst(c) {
+    if (state.units === "metric") return `${c.toFixed(1)}\u00b0C`;
+    return `${(c * 9 / 5 + 32).toFixed(1)}\u00b0F`;
+  }
+  function fmtSstNum(c) {
+    return state.units === "metric" ? c.toFixed(1) : (c * 9 / 5 + 32).toFixed(1);
+  }
+  function sstUnit() {
+    return state.units === "metric" ? "\u00b0C" : "\u00b0F";
+  }
+  function fmtWave(m) {
+    if (state.units === "metric") return `${m.toFixed(1)} m`;
+    return `${(m * 3.28084).toFixed(1)} ft`;
+  }
+  function fmtWaveNum(m) {
+    return state.units === "metric" ? m.toFixed(1) : (m * 3.28084).toFixed(1);
+  }
+  function waveUnit() {
+    return state.units === "metric" ? "m" : "ft";
+  }
+  function fmtRain(mm) {
+    if (state.units === "metric") return `${mm.toFixed(0)} mm`;
+    return `${(mm / 25.4).toFixed(2)} in`;
+  }
+
+  function applyDomain() {
+    document.documentElement.setAttribute("data-domain", state.domain);
+    const isLife = state.domain === "life";
+    $("btnLife").classList.toggle("active", isLife);
+    $("btnSpace").classList.toggle("active", !isLife);
+    $("domainLabel").textContent = isLife ? "nexuslogistics.life" : "nexuslogistics.space";
+    $("anchorLabel").textContent = isLife ? "Today + Yesterday Anchor" : "Today + Tomorrow Anchor";
+    $("footerDomainTag").textContent = isLife
+      ? "Domain Mode: nexuslogistics.life (Alabama Jammin\u2019 Red)"
+      : "Domain Mode: nexuslogistics.space (Luna Blue \u2022 Zero Ads)";
+    try { localStorage.setItem("nexus_weather_domain", state.domain); } catch (_) {}
+  }
+
+  function getPeakIndex() {
+    let best = 0;
+    for (let i = 1; i < state.data.length; i++) {
+      if (state.data[i].pressure < state.data[best].pressure) best = i;
+    }
+    return best;
+  }
+
+  // Projection helpers
+  const canvas = $("windCanvas");
+  const ctx = canvas.getContext("2d");
+  let cw = 800, ch = 410;
+
+  function resizeCanvas() {
+    const wrap = $("canvasWrap");
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(300, Math.floor(rect.width));
+    ch = Math.max(240, Math.floor(rect.height));
+    canvas.width = cw * dpr;
+    canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function lonToX(lon) {
+    return ((lon - MAP_BOUNDS.minLon) / (MAP_BOUNDS.maxLon - MAP_BOUNDS.minLon)) * cw;
+  }
+  function latToY(lat) {
+    return ((MAP_BOUNDS.maxLat - lat) / (MAP_BOUNDS.maxLat - MAP_BOUNDS.minLat)) * ch;
+  }
+
+  // Initialize particles
+  function initParticles() {
+    state.particles = [];
+    for (let i = 0; i < 150; i++) {
+      state.particles.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        age: Math.random() * 80,
+        life: 55 + Math.random() * 65,
+        px: 0,
+        py: 0
+      });
+    }
+  }
+
+  // Wind velocity vector at (x, y) influenced by active storm vortex + trade winds
+  function sampleWind(x, y, storm) {
+    const sx = lonToX(storm.lon);
+    const sy = latToY(storm.lat);
+    const dx = x - sx;
+    const dy = y - sy;
+    const dist = Math.hypot(dx, dy) + 1;
+    const normR = dist / Math.min(cw, ch);
+
+    // Background trade winds flowing westward with slight Coriolis poleward curl
+    let vx = -0.85;
+    let vy = -0.18 * (y / ch - 0.5);
+
+    // Cyclonic CCW circulation in Northern Hemisphere
+    const strength = Math.max(0.6, (1018 - storm.pressure) / 28);
+    const radiusFactor = Math.exp(-normR * normR * 7.5) * strength * 3.1;
+    const tx = dy / dist;   // tangent X (CCW on screen where +y is down)
+    const ty = -dx / dist;  // tangent Y
+    const inX = -dx / dist * 0.28;
+    const inY = -dy / dist * 0.28;
+
+    vx += (tx + inX) * radiusFactor;
+    vy += (ty + inY) * radiusFactor;
+
+    if (state.reverse) {
+      vx = -vx;
+      vy = -vy;
+    }
+    return { vx, vy, speed: Math.hypot(vx, vy) };
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function drawScene(ts) {
+    const dt = state.lastFrame ? Math.min((ts - state.lastFrame) / 1000, 0.05) : 0.016;
+    state.lastFrame = ts;
+
+    // Auto playback stepping
+    if (state.playing) {
+      state.playAccum += dt * state.speed;
+      if (state.playAccum >= 0.85) {
+        state.playAccum = 0;
+        if (state.reverse) {
+          state.selectedIdx = state.selectedIdx > 0 ? state.selectedIdx - 1 : state.data.length - 1;
+        } else {
+          state.selectedIdx = state.selectedIdx < state.data.length - 1 ? state.selectedIdx + 1 : 0;
+        }
+        renderUI();
+      }
+    }
+
+    const storm = state.data[state.selectedIdx];
+    const isLife = state.domain === "life";
+    const accent = cssVar("--accent-primary");
+    const accent2 = cssVar("--accent-secondary");
+    const oceanDeep = cssVar("--ocean-deep");
+    const landFill = cssVar("--land-fill");
+    const landStroke = cssVar("--land-stroke");
+
+    // Background Ocean
+    ctx.fillStyle = oceanDeep;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // SST Thermal Gradient Bands
+    if (state.layers.sst) {
+      const grad = ctx.createLinearGradient(0, 0, 0, ch);
+      if (isLife) {
+        grad.addColorStop(0.0, "rgba(40, 20, 28, 0.9)");
+        grad.addColorStop(0.45, "rgba(153, 27, 27, 0.28)");
+        grad.addColorStop(0.75, "rgba(220, 38, 38, 0.34)");
+        grad.addColorStop(1.0, "rgba(212, 162, 76, 0.25)");
+      } else {
+        grad.addColorStop(0.0, "rgba(6, 18, 42, 0.95)");
+        grad.addColorStop(0.45, "rgba(0, 84, 227, 0.28)");
+        grad.addColorStop(0.75, "rgba(56, 189, 248, 0.25)");
+        grad.addColorStop(1.0, "rgba(244, 63, 94, 0.18)");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Warm core pool around active storm
+      const sx = lonToX(storm.lon);
+      const sy = latToY(storm.lat);
+      const heatR = Math.min(cw, ch) * 0.42;
+      const rad = ctx.createRadialGradient(sx, sy, 6, sx, sy, heatR);
+      rad.addColorStop(0, "rgba(239, 68, 68, 0.38)");
+      rad.addColorStop(0.5, "rgba(245, 158, 11, 0.15)");
+      rad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // Subtle Lat/Lon Graticule
+    ctx.strokeStyle = isLife ? "rgba(214, 180, 180, 0.08)" : "rgba(148, 163, 184, 0.1)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let lon = -95; lon <= -50; lon += 5) {
+      const gx = lonToX(lon);
+      ctx.moveTo(gx, 0); ctx.lineTo(gx, ch);
+    }
+    for (let lat = 10; lat <= 30; lat += 5) {
+      const gy = latToY(lat);
+      ctx.moveTo(0, gy); ctx.lineTo(cw, gy);
+    }
+    ctx.stroke();
+
+    // Landmasses
+    ctx.fillStyle = landFill;
+    ctx.strokeStyle = landStroke;
+    ctx.lineWidth = 1.25;
+    COASTLINES.forEach(poly => {
+      ctx.beginPath();
+      poly.forEach(([lon, lat], i) => {
+        const px = lonToX(lon);
+        const py = latToY(lat);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    const sx = lonToX(storm.lon);
+    const sy = latToY(storm.lat);
+
+    // Isobars
+    if (state.layers.isobars) {
+      const rings = 5;
+      const baseStep = Math.min(cw, ch) * 0.075;
+      for (let i = 1; i <= rings; i++) {
+        const rx = baseStep * i * (1.12 + 0.04 * Math.sin(ts * 0.001 + i));
+        const ry = baseStep * i * 0.92;
+        ctx.strokeStyle = i <= 2
+          ? (isLife ? "rgba(252, 165, 165, 0.55)" : "rgba(125, 211, 252, 0.55)")
+          : "rgba(255, 255, 255, 0.18)";
+        ctx.lineWidth = i === 1 ? 1.5 : 1;
+        ctx.setLineDash(i > 3 ? [4, 4] : []);
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rx, ry, -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Rainbands (spiral precipitation arcs)
+    if (state.layers.rain) {
+      const spin = (state.reverse ? -1 : 1) * ts * 0.0011;
+      const rainScale = Math.min(1.3, Math.max(0.45, storm.rainMm / 70));
+      for (let arm = 0; arm < 3; arm++) {
+        ctx.beginPath();
+        const armOffset = arm * ((Math.PI * 2) / 3);
+        for (let t = 0.2; t < 2.2; t += 0.1) {
+          const r = t * 38 * rainScale;
+          const a = spin + armOffset + t * 1.45;
+          const px = sx + Math.cos(a) * r;
+          const py = sy + Math.sin(a) * r * 0.88;
+          if (t === 0.2) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = isLife ? "rgba(245, 158, 11, 0.42)" : "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 6 * rainScale;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+    }
+
+    // Wind Vectors & Animated Streamline Particles
+    if (state.layers.vectors) {
+      // Static arrow grid
+      const cols = Math.max(8, Math.floor(cw / 64));
+      const rows = Math.max(5, Math.floor(ch / 56));
+      ctx.lineWidth = 1.1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const gx = ((c + 0.5) / cols) * cw;
+          const gy = ((r + 0.5) / rows) * ch;
+          const v = sampleWind(gx, gy, storm);
+          const mag = Math.min(18, 6 + v.speed * 4.2);
+          const nx = v.vx / (v.speed || 1);
+          const ny = v.vy / (v.speed || 1);
+          const ex = gx + nx * mag;
+          const ey = gy + ny * mag;
+          ctx.strokeStyle = isLife ? "rgba(250, 204, 21, 0.28)" : "rgba(125, 211, 252, 0.30)";
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          // Arrow tip
+          const head = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex - nx * head - ny * head * 0.6, ey - ny * head + nx * head * 0.6);
+          ctx.lineTo(ex - nx * head + ny * head * 0.6, ey - ny * head - nx * head * 0.6);
+          ctx.stroke();
+        }
+      }
+
+      // Flowing particles
+      const pSpeed = 28 * state.speed;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < state.particles.length; i++) {
+        const p = state.particles[i];
+        p.px = p.x;
+        p.py = p.y;
+        const v = sampleWind(p.x, p.y, storm);
+        p.x += v.vx * pSpeed * dt;
+        p.y += v.vy * pSpeed * dt;
+        p.age += 1;
+
+        if (p.age > p.life || p.x < 0 || p.x > cw || p.y < 0 || p.y > ch) {
+          p.x = Math.random() * cw;
+          p.y = Math.random() * ch;
+          p.px = p.x;
+          p.py = p.y;
+          p.age = 0;
+        }
+        const alpha = Math.sin((p.age / p.life) * Math.PI) * 0.72;
+        ctx.strokeStyle = isLife
+          ? `rgba(252, 165, 165, ${alpha.toFixed(2)})`
+          : `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+    }
+
+    // 14-Day Storm Track Line
+    ctx.beginPath();
+    state.data.forEach((pt, idx) => {
+      const x = lonToX(pt.lon);
+      const y = latToY(pt.lat);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Animated Directional Dash Overlay
+    state.dashOffset += (state.reverse ? 28 : -28) * dt * state.speed;
+    ctx.beginPath();
+    state.data.forEach((pt, idx) => {
+      const x = lonToX(pt.lon);
+      const y = latToY(pt.lat);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = accent2;
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([8, 8]);
+    ctx.lineDashOffset = state.dashOffset;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Clickable Waypoints
+    state.data.forEach((pt, idx) => {
+      const x = lonToX(pt.lon);
+      const y = latToY(pt.lat);
+      const isSel = idx === state.selectedIdx;
+      const r = isSel ? 9 : 4.6;
+
+      if (isSel) {
+        // Outer pulse ring
+        const pulseR = 14 + Math.sin(ts * 0.005) * 4;
+        ctx.beginPath();
+        ctx.arc(x, y, pulseR, 0, Math.PI * 2);
+        ctx.strokeStyle = accent2;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = isSel ? accent : (pt.pressure <= 965 ? "#ef4444" : accent2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = isSel ? 2.2 : 1.1;
+      ctx.stroke();
+
+      if (isSel || idx === 0 || idx === 13) {
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`D${pt.day}`, x + 10, y - 8);
+      }
+    });
+
+    requestAnimationFrame(drawScene);
+  }
+
+  // Click waypoint on canvas
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let closest = -1;
+    let minD = 26;
+    state.data.forEach((pt, idx) => {
+      const d = Math.hypot(mx - lonToX(pt.lon), my - latToY(pt.lat));
+      if (d < minD) { minD = d; closest = idx; }
+    });
+    if (closest >= 0) {
+      state.selectedIdx = closest;
+      renderUI();
+    }
+  });
+
+  // Render SVG sparkline with crosshair on selected day
+  function renderSparkline(svgId, values, selectedIdx, color, invertY) {
+    const svg = $(svgId);
+    const w = 240, h = 62, pad = 6;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = (max - min) || 1;
+
+    const coords = values.map((v, i) => {
+      const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+      const norm = (v - min) / span;
+      const y = invertY ? pad + norm * (h - pad * 2) : h - pad - norm * (h - pad * 2);
+      return { x, y, v };
+    });
+
+    const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const areaPts = `${pad},${h} ${linePts} ${w - pad},${h}`;
+    const sel = coords[selectedIdx] || coords[0];
+
+    svg.innerHTML =
+      `<polygon points="${areaPts}" fill="${color}" opacity="0.16" />` +
+      `<polyline points="${linePts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />` +
+      `<line x1="${sel.x.toFixed(1)}" y1="2" x2="${sel.x.toFixed(1)}" y2="${h - 2}" stroke="${color}" stroke-width="1" stroke-dasharray="3,2" opacity="0.7" />` +
+      `<circle cx="${sel.x.toFixed(1)}" cy="${sel.y.toFixed(1)}" r="4" fill="${color}" stroke="#ffffff" stroke-width="1.5" />`;
+
+    return { min, max };
+  }
+
+  function renderUI() {
+    const pt = state.data[state.selectedIdx];
+    const prevPt = state.selectedIdx > 0 ? state.data[state.selectedIdx - 1] : pt;
+    const pDelta = pt.pressure - prevPt.pressure;
+
+    $("daySlider").value = String(state.selectedIdx);
+    $("scrubberCenter").textContent = `Selected: Day ${pt.day} (${pt.date})`;
+    $("modeChip").textContent = state.reverse ? "Reverse Hindcast" : "Forward Forecast";
+    $("btnDirection").textContent = state.reverse ? "\u21ba Reverse Hindcast" : "\u21bb Forward Forecast";
+    $("btnDirection").classList.toggle("reverse-active", state.reverse);
+    $("btnPlayPause").textContent = state.playing ? "Pause" : "Play";
+
+    $("canvasHud").textContent =
+      `DAY ${pt.day} \u2022 ${Math.round(pt.pressure)} hPa \u2022 ${fmtWind(pt.windKt)} \u2022 SST ${fmtSst(pt.sstC)}`;
+
+    $("heroDayCode").textContent = `DAY ${pt.day} / 14`;
+    $("heroCat").textContent = pt.phase;
+    $("heroDate").textContent = `${pt.date} \u2014 ${pt.phase}`;
+    $("heroCoords").textContent = `${pt.lat.toFixed(1)}\u00b0N, ${Math.abs(pt.lon).toFixed(1)}\u00b0W \u2022 Bearing ${pt.windDir}\u00b0`;
+    $("heroNote").textContent = pt.note;
+
+    $("kpiPressure").textContent = `${Math.round(pt.pressure)} hPa`;
+    $("kpiPressureDelta").textContent = `${pDelta > 0 ? "+" : ""}${Math.round(pDelta)} hPa / 24h`;
+    $("kpiWind").textContent = fmtWind(pt.windKt);
+    $("kpiGust").textContent = `Gusts ${fmtWind(pt.gustKt)}`;
+    $("kpiSst").textContent = fmtSst(pt.sstC);
+    $("kpiSstSub").textContent = pt.sstC >= 28.5 ? "High heat potential" : pt.sstC >= 26.5 ? "Moderate fuel" : "Cooling shelf";
+    $("kpiWave").textContent = fmtWave(pt.waveM);
+    $("kpiRain").textContent = `Rain ${fmtRain(pt.rainMm)}/day`;
+
+    $("metaCorridor").textContent = `Corridor: ${STATIONS[state.station].name}`;
+    $("metaHeading").textContent = state.reverse ? "Trace: 14 \u2192 1 (Reverse)" : "Trace: 1 \u2192 14 (Forward)";
+
+    // Sparklines
+    const cMain = state.domain === "life" ? "#dc2626" : "#0054e3";
+    const cAlt = state.domain === "life" ? "#d4a24c" : "#38bdf8";
+
+    const pVals = state.data.map(x => x.pressure);
+    const pStats = renderSparkline("sparkPressure", pVals, state.selectedIdx, cMain, false);
+    $("sparkValPressure").textContent = Math.round(pt.pressure);
+    $("sparkMinPressure").textContent = `Min: ${Math.round(pStats.min)}`;
+    $("sparkMaxPressure").textContent = `Max: ${Math.round(pStats.max)}`;
+
+    const wVals = state.data.map(x => fmtWindNum(x.windKt));
+    const wStats = renderSparkline("sparkWind", wVals, state.selectedIdx, cAlt, false);
+    $("sparkTitleWind").textContent = `Wind Speed (${windUnit()})`;
+    $("sparkValWind").textContent = fmtWindNum(pt.windKt);
+    $("sparkMinWind").textContent = `Min: ${wStats.min}`;
+    $("sparkMaxWind").textContent = `Max: ${wStats.max}`;
+
+    const wvVals = state.data.map(x => Number(fmtWaveNum(x.waveM)));
+    const wvStats = renderSparkline("sparkWave", wvVals, state.selectedIdx, "#38bdf8", false);
+    $("sparkTitleWave").textContent = `Wave Height (${waveUnit()})`;
+    $("sparkValWave").textContent = fmtWaveNum(pt.waveM);
+    $("sparkMinWave").textContent = `Min: ${wvStats.min}`;
+    $("sparkMaxWave").textContent = `Max: ${wvStats.max}`;
+
+    const sVals = state.data.map(x => Number(fmtSstNum(x.sstC)));
+    const sStats = renderSparkline("sparkSst", sVals, state.selectedIdx, "#f59e0b", false);
+    $("sparkTitleSst").textContent = `Sea-Surface Temp (${sstUnit()})`;
+    $("sparkValSst").textContent = fmtSstNum(pt.sstC);
+    $("sparkMinSst").textContent = `Min: ${sStats.min}`;
+    $("sparkMaxSst").textContent = `Max: ${sStats.max}`;
+
+    // Table heading & rows (respecting Reverse vs Forward order)
+    $("tableHeading").textContent = state.reverse
+      ? "14-Day Wind-Chain Track Ledger (Reverse Hindcast: Day 14 \u2192 Day 1)"
+      : "14-Day Wind-Chain Track Ledger (Forward Forecast: Day 1 \u2192 Day 14)";
+
+    const ordered = state.reverse ? [...state.data].reverse() : [...state.data];
+    const body = $("ledgerBody");
+    body.innerHTML = ordered.map(row => {
+      const idx = row.day - 1;
+      const cls = idx === state.selectedIdx ? ' class="selected"' : "";
+      return `<tr data-idx="${idx}"${cls}>
+        <td>D${row.day}</td>
+        <td>${row.date}</td>
+        <td class="phase-cell">${row.phase}</td>
+        <td>${row.lat.toFixed(1)}\u00b0N, ${Math.abs(row.lon).toFixed(1)}\u00b0W</td>
+        <td>${Math.round(row.pressure)} hPa</td>
+        <td>${fmtWind(row.windKt)}</td>
+        <td>${fmtWind(row.gustKt)}</td>
+        <td>${fmtSst(row.sstC)}</td>
+        <td>${fmtWave(row.waveM)}</td>
+        <td>${fmtRain(row.rainMm)}</td>
+      </tr>`;
+    }).join("");
+
+    body.querySelectorAll("tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.selectedIdx = Number(tr.dataset.idx);
+        renderUI();
+      });
+    });
+  }
+
+  // Live Open-Meteo Atmospheric + Marine API Fetch with instant fallback
+  async function fetchLiveOpenMeteo(stationKey) {
+    const st = STATIONS[stationKey];
+    const dot = $("statusDot");
+    const statusText = $("statusText");
+    dot.className = "status-dot loading";
+    statusText.textContent = `Connecting to Open-Meteo (${st.name})...`;
+
+    const atmUrl = `https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}` +
+      `&daily=pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum` +
+      `&wind_speed_unit=kn&forecast_days=14&timezone=UTC`;
+    const marUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${st.lat}&longitude=${st.lon}` +
+      `&daily=wave_height_max,sea_surface_temperature_max&forecast_days=14&timezone=UTC`;
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      const [atmRes, marRes] = await Promise.all([
+        fetch(atmUrl, { signal: controller.signal }),
+        fetch(marUrl, { signal: controller.signal })
+      ]);
+      clearTimeout(timer);
+
+      if (!atmRes.ok) throw new Error("Atmospheric feed unavailable");
+      const atm = await atmRes.json();
+      let mar = null;
+      if (marRes.ok) mar = await marRes.json();
+
+      if (!atm.daily || !atm.daily.time || atm.daily.time.length < 7) {
+        throw new Error("Incomplete feed payload");
+      }
+
+      const fallbackBase = buildSnapshot();
+      const count = Math.min(14, atm.daily.time.length);
+      const merged = [];
+      for (let i = 0; i < count; i++) {
+        const fb = fallbackBase[i] || fallbackBase[fallbackBase.length - 1];
+        const p = atm.daily.pressure_msl_mean ? (atm.daily.pressure_msl_mean[i] ?? fb.pressure) : fb.pressure;
+        const w = atm.daily.wind_speed_10m_max ? (atm.daily.wind_speed_10m_max[i] ?? fb.windKt) : fb.windKt;
+        const g = atm.daily.wind_gusts_10m_max ? (atm.daily.wind_gusts_10m_max[i] ?? Math.round(w * 1.25)) : Math.round(w * 1.25);
+        const dir = atm.daily.wind_direction_10m_dominant ? (atm.daily.wind_direction_10m_dominant[i] ?? fb.windDir) : fb.windDir;
+        const rain = atm.daily.precipitation_sum ? (atm.daily.precipitation_sum[i] ?? fb.rainMm) : fb.rainMm;
+        const wave = mar && mar.daily && mar.daily.wave_height_max ? (mar.daily.wave_height_max[i] ?? fb.waveM) : fb.waveM;
+        const sst = mar && mar.daily && mar.daily.sea_surface_temperature_max ? (mar.daily.sea_surface_temperature_max[i] ?? fb.sstC) : fb.sstC;
+
+        let phase = "Trade Flow";
+        if (w >= 96 || p <= 965) phase = "Major Core";
+        else if (w >= 64 || p <= 985) phase = "Gale / Storm";
+        else if (w >= 34 || p <= 1002) phase = "Tropical System";
+        else if (rain >= 15) phase = "Active Rainband";
+
+        merged.push({
+          day: i + 1,
+          date: atm.daily.time[i],
+          lat: st.lat + (i - 7) * 0.15,
+          lon: st.lon + (7 - i) * 0.45,
+          pressure: Number(p),
+          windKt: Number(w),
+          gustKt: Number(g),
+          windDir: Math.round(Number(dir)),
+          sstC: Number(sst),
+          waveM: Number(wave),
+          rainMm: Number(rain),
+          phase: phase,
+          note: `Live Open-Meteo atmospheric & marine feed anchored at ${st.name}.`
+        });
+      }
+
+      state.data = merged;
+      state.selectedIdx = merged.length - 1;
+      state.sourceMode = "live";
+      dot.className = "status-dot live";
+      statusText.textContent = `Live Open-Meteo Feed (${st.name} \u2022 ${count} Days)`;
+      renderUI();
+      showToast(`Live Open-Meteo data loaded for ${st.name}`);
+    } catch (_) {
+      state.data = buildSnapshot();
+      state.sourceMode = "fallback";
+      dot.className = "status-dot fallback";
+      statusText.textContent = "Sample Tropical Climatology Snapshot (Live Endpoint Blocked/Offline)";
+      renderUI();
+      showToast("Showing Sample Tropical Climatology Snapshot");
+    }
+  }
+
+  // Event Wiring
+  $("btnLife").addEventListener("click", () => { state.domain = "life"; applyDomain(); renderUI(); });
+  $("btnSpace").addEventListener("click", () => { state.domain = "space"; applyDomain(); renderUI(); });
+
+  $("btnUnits").addEventListener("click", () => {
+    state.units = state.units === "imperial" ? "metric" : "imperial";
+    $("btnUnits").textContent = state.units === "imperial" ? "Units: KT / \u00b0F / FT" : "Units: KM/H / \u00b0C / M";
+    renderUI();
+  });
+
+  $("btnEink").addEventListener("click", () => {
+    state.eink = !state.eink;
+    document.documentElement.classList.toggle("eink-mode", state.eink);
+    $("btnEink").classList.toggle("active", state.eink);
+  });
+
+  $("btnPlayPause").addEventListener("click", () => {
+    state.playing = !state.playing;
+    renderUI();
+  });
+
+  $("btnDirection").addEventListener("click", () => {
+    state.reverse = !state.reverse;
+    renderUI();
+  });
+
+  $("btnJumpPeak").addEventListener("click", () => {
+    state.selectedIdx = getPeakIndex();
+    renderUI();
+  });
+
+  $("btnJumpGenesis").addEventListener("click", () => {
+    state.selectedIdx = 0;
+    renderUI();
+  });
+
+  $("btnJumpLatest").addEventListener("click", () => {
+    state.selectedIdx = state.data.length - 1;
+    renderUI();
+  });
+
+  $("daySlider").addEventListener("input", (e) => {
+    state.selectedIdx = Number(e.target.value);
+    renderUI();
+  });
+
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.speed = Number(btn.dataset.speed);
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  document.querySelectorAll(".layer-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.layer;
+      state.layers[k] = !state.layers[k];
+      btn.classList.toggle("active", state.layers[k]);
+    });
+  });
+
+  document.querySelectorAll(".station-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.station = btn.dataset.station;
+      document.querySelectorAll(".station-btn").forEach(b => b.classList.toggle("active", b === btn));
+      fetchLiveOpenMeteo(state.station);
+    });
+  });
+
+  $("btnRefreshLive").addEventListener("click", () => fetchLiveOpenMeteo(state.station));
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      state.playing = !state.playing;
+      renderUI();
+    } else if (e.code === "ArrowLeft") {
+      state.selectedIdx = Math.max(0, state.selectedIdx - 1);
+      renderUI();
+    } else if (e.code === "ArrowRight") {
+      state.selectedIdx = Math.min(state.data.length - 1, state.selectedIdx + 1);
+      renderUI();
+    } else if (e.key.toLowerCase() === "r") {
+      state.reverse = !state.reverse;
+      renderUI();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+  });
+
+  // Boot
+  applyDomain();
+  resizeCanvas();
+  initParticles();
+  renderUI();
+  requestAnimationFrame(drawScene);
+
+  // Silent non-blocking attempt to enrich with live Open-Meteo data after instant snapshot render
+  setTimeout(() => fetchLiveOpenMeteo(state.station), 450);
+})();
+</script>
+</body>
+</html>
